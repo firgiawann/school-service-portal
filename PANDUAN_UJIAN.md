@@ -1,0 +1,132 @@
+# Panduan Praktik & Ujian Kelompok — Docker, Docker Hub, Live Coding & CRUD
+
+Panduan ini disusun agar seluruh anggota kelompok siap saat pengecekan dosen/penguji (Laptop 1, Laptop 2, Live Coding, dan Tanya-Jawab Docker).
+
+---
+
+## 1. Pembagian Peran Kelompok
+
+| Peran | Tugas Utama Saat Pengecekan |
+| --- | --- |
+| **Orang 1 (Laptop 1)** | Build image, jalankan `docker compose up -d --build`, push image ke Docker Hub, host VS Code Live Share. |
+| **Orang 2 (Laptop 2)** | Pull image dari Docker Hub (`docker-compose.hub.yml`), jalankan di Laptop 2, join VS Code Live Share, demo live coding. |
+| **Anggota Lain** | Menjawab pertanyaan penguji seputar `Dockerfile`, `docker-compose.yml`, image vs container, volume, network, dan alur CRUD. |
+
+---
+
+## 2. Alur Laptop 1 (Build, Run, & Push ke Docker Hub)
+
+Pastikan **Docker Desktop** sudah menyala, lalu jalankan di folder `school-service-portal`:
+
+```powershell
+# 1. Build image dan jalankan web + PostgreSQL
+docker compose up -d --build
+
+# 2. Pastikan kedua kontainer berjalan (db = healthy, web = running)
+docker compose ps
+```
+
+Buka `http://localhost:8080` dan pastikan pojok kanan atas bertuliskan **PostgreSQL Terhubung**.
+
+Lalu upload image ke Docker Hub agar bisa ditarik Laptop 2:
+
+```powershell
+# 3. Login ke Docker Hub
+docker login
+
+# 4. Beri tag sesuai username Docker Hub kamu (contoh: firgiawann)
+docker tag school-service-web:1.0 username_dockerhub/school-service-web:1.0
+
+# 5. Push ke Docker Hub
+docker push username_dockerhub/school-service-web:1.0
+```
+
+---
+
+## 3. Alur Laptop 2 (Pull Image dari Docker Hub & Jalankan)
+
+Di Laptop 2, clone repositori ini (atau buka folder proyeknya), pastikan **Docker Desktop** menyala, lalu jalankan:
+
+```powershell
+# Set username Docker Hub milik Orang 1, lalu jalankan Compose khusus Hub
+$env:DOCKERHUB_USER="username_dockerhub"
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml up -d
+
+# Verifikasi kontainer berjalan
+docker compose -f docker-compose.hub.yml ps
+```
+
+Buka `http://localhost:8080` di Laptop 2 — portal dan data PostgreSQL akan langsung berjalan dari image hasil build Laptop 1.
+
+---
+
+## 4. Sinkronisasi Live Coding (Laptop 1 <-> Laptop 2)
+
+Agar ketika kode diedit di Laptop 2 (atau Laptop 1) langsung berubah di kedua laptop:
+
+### Metode Utama: VS Code Live Share (Real-Time)
+1. Pasang ekstensi **Live Share** (`ms-vsliveshare.vsliveshare`) di VS Code pada Laptop 1 dan Laptop 2.
+2. Di **Laptop 1**: klik tombol **Live Share** di status bar kiri bawah VS Code -> login (GitHub/Microsoft) -> salin link undangan.
+3. Di **Laptop 2**: buka **Live Share** -> **Join Collaboration Session** -> tempel link dari Laptop 1.
+4. Sekarang setiap ketikan di VS Code langsung terlihat dan tersinkronisasi di kedua laptop secara instan.
+
+### Metode Cadangan: GitHub Sync (`git push` / `git pull`)
+Jika diminta memperbarui repositori GitHub atau setelah selesai live coding:
+
+```powershell
+# Di laptop yang mengedit:
+git add .
+git commit -m "Update live coding"
+git push origin main
+
+# Di laptop satunya:
+git pull origin main
+```
+
+### Melihat Hasil Perubahan Kode di Docker
+Setiap kali mengubah `src/server.js` atau `src/public/index.html`, rebuild kontainer `web` saja (cepat, hanya beberapa detik karena cache `node_modules`):
+
+```powershell
+docker compose up -d --build web
+```
+
+---
+
+## 5. Bank Tanya-Jawab Penguji (Untuk Anggota Lain)
+
+### A. Konsep Dasar
+- **Apa bedanya Docker Image dan Docker Container?**
+  - **Image** adalah cetakan/template read-only (berisi OS mini, Node.js, dependensi, dan kode).
+  - **Container** adalah instance yang sedang berjalan dari image tersebut (bisa dibuat, dihentikan, atau dihapus berkali-kali).
+- **Apa fungsi `Dockerfile` vs `docker-compose.yml`?**
+  - `Dockerfile` membangun **1 image** aplikasi (`web`).
+  - `docker-compose.yml` mengatur **banyak container sekaligus** (`web` + `db` PostgreSQL), termasuk port, environment variable, volume, dan jaringan internalnya.
+
+### B. Pertanyaan Seputar `Dockerfile`
+- **Kenapa memakai `FROM node:20-alpine`?**
+  - Karena image berbasis Alpine Linux ukurannya sangat kecil dan ringan dibanding image Ubuntu/Debian biasa.
+- **Apa itu Multi-Stage Build (`AS builder` lalu `FROM node:20-alpine` lagi)?**
+  - Tahap pertama (`builder`) dipakai untuk `npm ci --only=production`, lalu tahap kedua hanya menyalin `node_modules` produksi dan `src/` agar image akhir bersih dan ukurannya minimal.
+- **Kenapa ada `USER node`?**
+  - Praktik keamanan (*least privilege*) agar aplikasi Node.js tidak berjalan sebagai user `root` di dalam kontainer.
+- **Apa fungsi `.dockerignore`?**
+  - Mencegah folder besar/sensitif seperti `node_modules` dan `.git` ikut terkirim ke Docker build context saat `docker build`.
+
+### C. Pertanyaan Seputar `docker-compose.yml`
+- **Apa arti `ports: "8080:3000"`?**
+  - Port `8080` di laptop/host diteruskan ke port `3000` di dalam kontainer `web` (tempat Express berjalan).
+- **Bagaimana aplikasi `web` bisa terhubung ke database `db`?**
+  - Keduanya berada di network bridge yang sama (`school_internal_network`). Docker menyediakan DNS internal sehingga `DB_HOST=db` otomatis mengarah ke kontainer PostgreSQL.
+- **Kenapa data tidak hilang saat `docker compose down`?**
+  - Karena PostgreSQL memakai *named volume* `school_db_data:/var/lib/postgresql/data` yang disimpan terpisah dari siklus hidup kontainer.
+- **Apa fungsi `depends_on` dengan `condition: service_healthy`?**
+  - Memastikan kontainer `web` baru dijalankan setelah PostgreSQL lolos `healthcheck` (`pg_isready -U postgres`).
+
+### D. Pertanyaan Seputar CRUD & Database
+- **Bagaimana alur CRUD di aplikasi ini?**
+  - Browser (`src/public/index.html`) mengirim request `fetch` (`GET`, `POST`, `PUT`, `DELETE`) ke Express (`src/server.js`) di `/api/jadwal`, lalu Express menjalankan query SQL berparameter (`$1, $2, ...` untuk mencegah SQL Injection) ke tabel `jadwal_praktikum` di PostgreSQL.
+- **Bagaimana cara cek isi database langsung dari terminal?**
+  ```powershell
+  docker exec -it school_db_service psql -U postgres -d sekolah_db -c "SELECT * FROM jadwal_praktikum ORDER BY id;"
+  ```

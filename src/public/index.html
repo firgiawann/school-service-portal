@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>School Service Portal — Jadwal Praktikum</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f3460;
+      --primary-hover: #164882;
+      --accent: #0e7c7b;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b2e4f 0%, #0e7c7b 100%);
+      color: #fff;
+      padding: 24px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.pg { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .dot.fallback { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+    main {
+      max-width: 1020px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      margin-top: 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 124, 123, 0.15);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .btn-edit { background: #fef3c7; color: #92400e; padding: 6px 12px; font-size: 0.82rem; }
+    .btn-edit:hover { background: #fde68a; }
+
+    .btn-delete { background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 0.82rem; }
+    .btn-delete:hover { background: #fecaca; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      min-width: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--accent); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 0 20px 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>School Service Portal</h1>
+        <p>Manajemen Jadwal Praktikum Laboratorium — SMK SIJA / TKJ</p>
+      </div>
+      <div class="badge" id="dbBadge" title="Sumber data saat ini">
+        <span class="dot" id="dbDot"></span>
+        <span id="dbStatusText">Memuat status...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Jadwal</div>
+        <div class="stat-value" id="statTotal">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ruangan Terpakai</div>
+        <div class="stat-value" id="statRooms">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mode Penyimpanan</div>
+        <div class="stat-value" id="statMode" style="font-size: 1.1rem; margin-top: 10px;">-</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 id="formTitle">Tambah Jadwal Praktikum</h2>
+      </div>
+      <form id="jadwalForm" class="form-grid">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="matapelajaran">Mata Pelajaran</label>
+          <input id="matapelajaran" type="text" maxlength="100" required placeholder="Contoh: Administrasi Sistem Jaringan" />
+        </div>
+        <div class="field">
+          <label for="ruangan">Ruangan / Lab</label>
+          <input id="ruangan" type="text" maxlength="50" required placeholder="Contoh: Lab Komputer SIJA 1" />
+        </div>
+        <div class="field">
+          <label for="waktu">Waktu</label>
+          <input id="waktu" type="text" maxlength="50" required placeholder="Contoh: Senin, 07.30 - 10.00" />
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn-primary" id="submitBtn">Tambah Jadwal</button>
+          <button type="button" class="btn-secondary" id="cancelBtn" hidden>Batal</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Daftar Jadwal Praktikum</h2>
+        <div class="toolbar">
+          <input id="searchInput" class="search-input" type="search" placeholder="Cari mapel, ruangan, atau waktu..." />
+          <button type="button" class="btn-secondary" id="refreshBtn">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Mata Pelajaran</th>
+              <th>Ruangan</th>
+              <th>Waktu</th>
+              <th style="width: 150px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="jadwalBody">
+            <tr><td colspan="5" class="empty-state">Memuat data jadwal...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footerNote">
+    School Service Portal — Praktik Docker &amp; CRUD PostgreSQL
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      jadwal: [],
+      sumber: 'memuat'
+    };
+
+    const form = document.getElementById('jadwalForm');
+    const editIdInput = document.getElementById('editId');
+    const mapelInput = document.getElementById('matapelajaran');
+    const ruanganInput = document.getElementById('ruangan');
+    const waktuInput = document.getElementById('waktu');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const jadwalBody = document.getElementById('jadwalBody');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      toastEl.textContent = message;
+      toastEl.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.className = 'toast';
+      }, 3000);
+    }
+
+    function updateStatusUI(sumber) {
+      const dot = document.getElementById('dbDot');
+      const statusText = document.getElementById('dbStatusText');
+      const statMode = document.getElementById('statMode');
+      const footerNote = document.getElementById('footerNote');
+
+      if (sumber === 'PostgreSQL') {
+        dot.className = 'dot pg';
+        statusText.textContent = 'PostgreSQL Terhubung';
+        statMode.textContent = 'PostgreSQL (Persisten)';
+        footerNote.textContent = 'Data tersimpan langsung di database PostgreSQL dalam kontainer Docker.';
+      } else {
+        dot.className = 'dot fallback';
+        statusText.textContent = 'Mode Cadangan (In-Memory)';
+        statMode.textContent = 'Memori Sementara';
+        footerNote.textContent = 'Database PostgreSQL belum terhubung — perubahan CRUD disimpan sementara di memori.';
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = state.jadwal.length;
+      const uniqueRooms = new Set(state.jadwal.map((j) => j.ruangan));
+      document.getElementById('statRooms').textContent = uniqueRooms.size;
+    }
+
+    function resetForm() {
+      editIdInput.value = '';
+      form.reset();
+      formTitle.textContent = 'Tambah Jadwal Praktikum';
+      submitBtn.textContent = 'Tambah Jadwal';
+      cancelBtn.hidden = true;
+    }
+
+    function startEdit(item) {
+      editIdInput.value = item.id;
+      mapelInput.value = item.matapelajaran;
+      ruanganInput.value = item.ruangan;
+      waktuInput.value = item.waktu;
+      formTitle.textContent = `Edit Jadwal #${item.id}`;
+      submitBtn.textContent = 'Simpan Perubahan';
+      cancelBtn.hidden = false;
+      mapelInput.focus();
+    }
+
+    function renderTable() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = state.jadwal.filter((item) =>
+        item.matapelajaran.toLowerCase().includes(query) ||
+        item.ruangan.toLowerCase().includes(query) ||
+        item.waktu.toLowerCase().includes(query)
+      );
+
+      jadwalBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'empty-state';
+        td.textContent = query ? 'Tidak ada jadwal yang cocok dengan pencarian.' : 'Belum ada data jadwal.';
+        tr.appendChild(td);
+        jadwalBody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const tr = document.createElement('tr');
+
+        const tdId = document.createElement('td');
+        tdId.textContent = `#${item.id}`;
+
+        const tdMapel = document.createElement('td');
+        tdMapel.textContent = item.matapelajaran;
+
+        const tdRuang = document.createElement('td');
+        tdRuang.textContent = item.ruangan;
+
+        const tdWaktu = document.createElement('td');
+        tdWaktu.textContent = item.waktu;
+
+        const tdAksi = document.createElement('td');
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'btn-group';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit';
+        editBtn.textContent = 'Edit';
+        editBtn.addEventListener('click', () => startEdit(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete';
+        delBtn.textContent = 'Hapus';
+        delBtn.addEventListener('click', () => deleteJadwal(item));
+
+        btnWrap.append(editBtn, delBtn);
+        tdAksi.appendChild(btnWrap);
+
+        tr.append(tdId, tdMapel, tdRuang, tdWaktu, tdAksi);
+        jadwalBody.appendChild(tr);
+      });
+    }
+
+    async function loadJadwal() {
+      try {
+        const res = await fetch('/api/jadwal');
+        const data = await res.json();
+        state.jadwal = data.jadwal || [];
+        state.sumber = data.sumber || 'cadangan';
+        updateStatusUI(state.sumber);
+        updateStats();
+        renderTable();
+      } catch (err) {
+        showToast('Gagal memuat data dari server.', 'error');
+      }
+    }
+
+    async function deleteJadwal(item) {
+      if (!confirm(`Hapus jadwal "${item.matapelajaran}"?`)) return;
+      try {
+        const res = await fetch(`/api/jadwal/${item.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal menghapus');
+        showToast('Jadwal berhasil dihapus.');
+        if (String(item.id) === editIdInput.value) resetForm();
+        await loadJadwal();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        matapelajaran: mapelInput.value.trim(),
+        ruangan: ruanganInput.value.trim(),
+        waktu: waktuInput.value.trim()
+      };
+
+      const editId = editIdInput.value;
+      const url = editId ? `/api/jadwal/${editId}` : '/api/jadwal';
+      const method = editId ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal menyimpan data');
+        showToast(editId ? 'Jadwal berhasil diperbarui.' : 'Jadwal berhasil ditambahkan.');
+        resetForm();
+        await loadJadwal();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    cancelBtn.addEventListener('click', resetForm);
+    searchInput.addEventListener('input', renderTable);
+    refreshBtn.addEventListener('click', loadJadwal);
+
+    loadJadwal();
+  </script>
+</body>
+</html>

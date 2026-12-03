@@ -1,0 +1,56 @@
+version: '3.8'
+
+# Konfigurasi Compose untuk Laptop 2 (langsung pull image dari Docker Hub tanpa build)
+# Cara pakai di PowerShell:
+#   $env:DOCKERHUB_USER="username_dockerhub_laptop1"; docker compose -f docker-compose.hub.yml up -d
+# Atau ganti langsung "firgiawann" di bawah dengan username Docker Hub kalian.
+
+services:
+  web:
+    image: ${DOCKERHUB_USER:-firgiawann}/school-service-web:1.0
+    container_name: school_web_service
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=rahasia123
+      - DB_NAME=sekolah_db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - school_network
+
+  db:
+    image: postgres:16-alpine
+    container_name: school_db_service
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: rahasia123
+      POSTGRES_DB: sekolah_db
+    volumes:
+      - school_db_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - school_network
+
+volumes:
+  school_db_data:
+    name: school_db_data
+
+networks:
+  school_network:
+    name: school_internal_network
+    driver: bridge
