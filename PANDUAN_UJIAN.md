@@ -123,10 +123,21 @@ docker compose up -d --build web
 - **Apa fungsi `depends_on` dengan `condition: service_healthy`?**
   - Memastikan kontainer `web` baru dijalankan setelah PostgreSQL lolos `healthcheck` (`pg_isready -U postgres`).
 
-### D. Pertanyaan Seputar CRUD & Database
+### D. Pertanyaan Pertanyaan Seputar CRUD & Database
 - **Bagaimana alur CRUD di aplikasi ini?**
-  - Browser (`src/public/index.html`) mengirim request `fetch` (`GET`, `POST`, `PUT`, `DELETE`) ke Express (`src/server.js`) di `/api/jadwal`, lalu Express menjalankan query SQL berparameter (`$1, $2, ...` untuk mencegah SQL Injection) ke tabel `jadwal_praktikum` di PostgreSQL.
-- **Bagaimana cara cek isi database langsung dari terminal?**
+  - UI web (`src/public/index.html`) bersifat **read-only** (hanya menampilkan jadwal dan pencarian). Operasi CRUD (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) berjalan di backend (`src/server.js` via endpoint `/api/jadwal`) atau langsung melalui SQL di PostgreSQL (`psql`), lalu hasilnya langsung terlihat saat halaman web dimuat ulang.
+- **Bagaimana cara uji CRUD langsung lewat SQL di kontainer database?**
   ```powershell
-  docker exec -it school_db_service psql -U postgres -d sekolah_db -c "SELECT * FROM jadwal_praktikum ORDER BY id;"
+  docker exec -it school_db_service psql -U postgres -d sekolah_db
+  ```
+  ```sql
+  -- CREATE
+  INSERT INTO jadwal_praktikum (matapelajaran, ruangan, waktu)
+  VALUES ('Keamanan Jaringan', 'Lab SIJA 2', 'Jumat, 08.00 - 10.00');
+  -- READ
+  SELECT * FROM jadwal_praktikum ORDER BY id;
+  -- UPDATE
+  UPDATE jadwal_praktikum SET waktu = 'Jumat, 09.00 - 11.00' WHERE matapelajaran = 'Keamanan Jaringan';
+  -- DELETE
+  DELETE FROM jadwal_praktikum WHERE matapelajaran = 'Keamanan Jaringan';
   ```

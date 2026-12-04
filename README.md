@@ -4,8 +4,8 @@ Portal informasi dan manajemen jadwal praktikum laboratorium sekolah berbasis **
 
 ## Fitur Utama
 
-- **UI Web Interaktif**: Tambah, ubah, hapus, dan cari jadwal praktikum langsung dari browser, lengkap dengan indikator status koneksi database (`PostgreSQL` vs `Mode Cadangan`).
-- **REST API CRUD Lengkap**: `GET`, `POST`, `PUT`, `DELETE` pada `/api/jadwal`, serta `GET /health`.
+- **UI Web Read-Only**: Menampilkan daftar jadwal praktikum, pencarian real-time, dan indikator status koneksi database (`PostgreSQL` vs `Mode Cadangan`) tanpa bisa diedit dari browser.
+- **REST API CRUD Backend & SQL**: `GET`, `POST`, `PUT`, `DELETE` pada `/api/jadwal` (terhubung ke PostgreSQL), serta `GET /health`.
 - **Mode Cadangan In-Memory**: Jika kontainer web dijalankan sendirian tanpa PostgreSQL (`docker run`), seluruh operasi CRUD tetap berfungsi di memori untuk keperluan belajar.
 - **Siap Docker & Compose**: Menggunakan multi-stage `Dockerfile` (`node:20-alpine`, user non-root `node`) dan `docker-compose.yml` (web + PostgreSQL 16 + persistent volume).
 

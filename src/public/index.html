@@ -9,11 +9,7 @@
       --bg: #f1f5f9;
       --surface: #ffffff;
       --primary: #0f3460;
-      --primary-hover: #164882;
       --accent: #0e7c7b;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --warning: #d97706;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -143,66 +139,6 @@
       color: var(--primary);
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(14, 124, 123, 0.15);
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.05s;
-    }
-
-    button:active { transform: translateY(1px); }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-secondary:hover { background: #cbd5e1; }
-
-    .btn-edit { background: #fef3c7; color: #92400e; padding: 6px 12px; font-size: 0.82rem; }
-    .btn-edit:hover { background: #fde68a; }
-
-    .btn-delete { background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 0.82rem; }
-    .btn-delete:hover { background: #fecaca; }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -217,6 +153,27 @@
       font-size: 0.9rem;
       min-width: 220px;
     }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 124, 123, 0.15);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
 
     .table-wrap {
       overflow-x: auto;
@@ -250,27 +207,6 @@
       color: var(--muted);
     }
 
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 100;
-    }
-
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast.error { background: var(--danger); }
-    .toast.success { background: var(--accent); }
-
     footer {
       text-align: center;
       color: var(--muted);
@@ -284,7 +220,7 @@
     <div class="header-inner">
       <div>
         <h1>School Service Portal</h1>
-        <p>Manajemen Jadwal Praktikum Laboratorium — SMK SIJA / TKJ</p>
+        <p>Portal Informasi Jadwal Praktikum Laboratorium — SMK SIJA / TKJ</p>
       </div>
       <div class="badge" id="dbBadge" title="Sumber data saat ini">
         <span class="dot" id="dbDot"></span>
@@ -311,31 +247,6 @@
 
     <section class="card">
       <div class="card-header">
-        <h2 id="formTitle">Tambah Jadwal Praktikum</h2>
-      </div>
-      <form id="jadwalForm" class="form-grid">
-        <input type="hidden" id="editId" />
-        <div class="field">
-          <label for="matapelajaran">Mata Pelajaran</label>
-          <input id="matapelajaran" type="text" maxlength="100" required placeholder="Contoh: Administrasi Sistem Jaringan" />
-        </div>
-        <div class="field">
-          <label for="ruangan">Ruangan / Lab</label>
-          <input id="ruangan" type="text" maxlength="50" required placeholder="Contoh: Lab Komputer SIJA 1" />
-        </div>
-        <div class="field">
-          <label for="waktu">Waktu</label>
-          <input id="waktu" type="text" maxlength="50" required placeholder="Contoh: Senin, 07.30 - 10.00" />
-        </div>
-        <div class="btn-group">
-          <button type="submit" class="btn-primary" id="submitBtn">Tambah Jadwal</button>
-          <button type="button" class="btn-secondary" id="cancelBtn" hidden>Batal</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
         <h2>Daftar Jadwal Praktikum</h2>
         <div class="toolbar">
           <input id="searchInput" class="search-input" type="search" placeholder="Cari mapel, ruangan, atau waktu..." />
@@ -351,11 +262,10 @@
               <th>Mata Pelajaran</th>
               <th>Ruangan</th>
               <th>Waktu</th>
-              <th style="width: 150px;">Aksi</th>
             </tr>
           </thead>
           <tbody id="jadwalBody">
-            <tr><td colspan="5" class="empty-state">Memuat data jadwal...</td></tr>
+            <tr><td colspan="4" class="empty-state">Memuat data jadwal...</td></tr>
           </tbody>
         </table>
       </div>
@@ -363,10 +273,8 @@
   </main>
 
   <footer id="footerNote">
-    School Service Portal — Praktik Docker &amp; CRUD PostgreSQL
+    School Service Portal — Tampilan Read-Only (CRUD dikelola di Backend / PostgreSQL)
   </footer>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const state = {
@@ -374,28 +282,9 @@
       sumber: 'memuat'
     };
 
-    const form = document.getElementById('jadwalForm');
-    const editIdInput = document.getElementById('editId');
-    const mapelInput = document.getElementById('matapelajaran');
-    const ruanganInput = document.getElementById('ruangan');
-    const waktuInput = document.getElementById('waktu');
-    const formTitle = document.getElementById('formTitle');
-    const submitBtn = document.getElementById('submitBtn');
-    const cancelBtn = document.getElementById('cancelBtn');
     const searchInput = document.getElementById('searchInput');
     const refreshBtn = document.getElementById('refreshBtn');
     const jadwalBody = document.getElementById('jadwalBody');
-    const toastEl = document.getElementById('toast');
-
-    let toastTimer = null;
-    function showToast(message, type = 'success') {
-      toastEl.textContent = message;
-      toastEl.className = `toast show ${type}`;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.className = 'toast';
-      }, 3000);
-    }
 
     function updateStatusUI(sumber) {
       const dot = document.getElementById('dbDot');
@@ -407,12 +296,12 @@
         dot.className = 'dot pg';
         statusText.textContent = 'PostgreSQL Terhubung';
         statMode.textContent = 'PostgreSQL (Persisten)';
-        footerNote.textContent = 'Data tersimpan langsung di database PostgreSQL dalam kontainer Docker.';
+        footerNote.textContent = 'Data ditarik langsung dari PostgreSQL di kontainer Docker (tampilan read-only).';
       } else {
         dot.className = 'dot fallback';
         statusText.textContent = 'Mode Cadangan (In-Memory)';
         statMode.textContent = 'Memori Sementara';
-        footerNote.textContent = 'Database PostgreSQL belum terhubung — perubahan CRUD disimpan sementara di memori.';
+        footerNote.textContent = 'Database PostgreSQL belum terhubung — menampilkan data cadangan (tampilan read-only).';
       }
     }
 
@@ -420,25 +309,6 @@
       document.getElementById('statTotal').textContent = state.jadwal.length;
       const uniqueRooms = new Set(state.jadwal.map((j) => j.ruangan));
       document.getElementById('statRooms').textContent = uniqueRooms.size;
-    }
-
-    function resetForm() {
-      editIdInput.value = '';
-      form.reset();
-      formTitle.textContent = 'Tambah Jadwal Praktikum';
-      submitBtn.textContent = 'Tambah Jadwal';
-      cancelBtn.hidden = true;
-    }
-
-    function startEdit(item) {
-      editIdInput.value = item.id;
-      mapelInput.value = item.matapelajaran;
-      ruanganInput.value = item.ruangan;
-      waktuInput.value = item.waktu;
-      formTitle.textContent = `Edit Jadwal #${item.id}`;
-      submitBtn.textContent = 'Simpan Perubahan';
-      cancelBtn.hidden = false;
-      mapelInput.focus();
     }
 
     function renderTable() {
@@ -454,7 +324,7 @@
       if (filtered.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 5;
+        td.colSpan = 4;
         td.className = 'empty-state';
         td.textContent = query ? 'Tidak ada jadwal yang cocok dengan pencarian.' : 'Belum ada data jadwal.';
         tr.appendChild(td);
@@ -477,26 +347,7 @@
         const tdWaktu = document.createElement('td');
         tdWaktu.textContent = item.waktu;
 
-        const tdAksi = document.createElement('td');
-        const btnWrap = document.createElement('div');
-        btnWrap.className = 'btn-group';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-edit';
-        editBtn.textContent = 'Edit';
-        editBtn.addEventListener('click', () => startEdit(item));
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-delete';
-        delBtn.textContent = 'Hapus';
-        delBtn.addEventListener('click', () => deleteJadwal(item));
-
-        btnWrap.append(editBtn, delBtn);
-        tdAksi.appendChild(btnWrap);
-
-        tr.append(tdId, tdMapel, tdRuang, tdWaktu, tdAksi);
+        tr.append(tdId, tdMapel, tdRuang, tdWaktu);
         jadwalBody.appendChild(tr);
       });
     }
@@ -511,53 +362,10 @@
         updateStats();
         renderTable();
       } catch (err) {
-        showToast('Gagal memuat data dari server.', 'error');
+        jadwalBody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data dari server.</td></tr>';
       }
     }
 
-    async function deleteJadwal(item) {
-      if (!confirm(`Hapus jadwal "${item.matapelajaran}"?`)) return;
-      try {
-        const res = await fetch(`/api/jadwal/${item.id}`, { method: 'DELETE' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal menghapus');
-        showToast('Jadwal berhasil dihapus.');
-        if (String(item.id) === editIdInput.value) resetForm();
-        await loadJadwal();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        matapelajaran: mapelInput.value.trim(),
-        ruangan: ruanganInput.value.trim(),
-        waktu: waktuInput.value.trim()
-      };
-
-      const editId = editIdInput.value;
-      const url = editId ? `/api/jadwal/${editId}` : '/api/jadwal';
-      const method = editId ? 'PUT' : 'POST';
-
-      try {
-        const res = await fetch(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal menyimpan data');
-        showToast(editId ? 'Jadwal berhasil diperbarui.' : 'Jadwal berhasil ditambahkan.');
-        resetForm();
-        await loadJadwal();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
-    cancelBtn.addEventListener('click', resetForm);
     searchInput.addEventListener('input', renderTable);
     refreshBtn.addEventListener('click', loadJadwal);
 
