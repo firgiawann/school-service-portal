@@ -65,11 +65,23 @@ Buka `http://localhost:8080` di Laptop 2 — portal dan data PostgreSQL akan lan
 
 Agar ketika kode diedit di Laptop 2 (atau Laptop 1) langsung berubah di kedua laptop:
 
-### Metode Utama: VS Code Live Share (Real-Time)
+### Metode Utama: VS Code Live Share + Live Sync (`docker-compose.dev.yml`)
+Agar ketika **Orang 2 mengedit `init.sql` atau `src/` lewat Live Share**, hasilnya **otomatis berubah di `localhost:8080` Laptop 1 maupun preview di Laptop 2** tanpa perlu `docker build` ulang:
+
 1. Pasang ekstensi **Live Share** (`ms-vsliveshare.vsliveshare`) di VS Code pada Laptop 1 dan Laptop 2.
-2. Di **Laptop 1**: klik tombol **Live Share** di status bar kiri bawah VS Code -> login (GitHub/Microsoft) -> salin link undangan.
-3. Di **Laptop 2**: buka **Live Share** -> **Join Collaboration Session** -> tempel link dari Laptop 1.
-4. Sekarang setiap ketikan di VS Code langsung terlihat dan tersinkronisasi di kedua laptop secara instan.
+2. Di **Laptop 1**, nyalakan Docker dalam **mode Live Sync**:
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+   ```
+3. Di **Laptop 1**: klik **Live Share** di status bar kiri bawah VS Code -> login -> salin link undangan.
+4. Di **Laptop 1**: buka tab **Live Share** -> **Shared Servers** -> klik **Share Server** -> masukkan port `8080` (agar Laptop 2 juga bisa membuka preview `localhost:8080`).
+5. Di **Laptop 2**: buka **Live Share** -> **Join Collaboration Session** -> tempel link dari Laptop 1.
+6. Sekarang, setiap kali **Orang 2** mengedit `init.sql`, `src/server.js`, atau `src/public/index.html` lalu menekan **Ctrl+S**:
+   - File di Laptop 1 ikut tersimpan otomatis.
+   - `init.sql` otomatis diterapkan ke PostgreSQL (`WATCH_SQL=true`).
+   - Browser di Laptop 1 (`http://localhost:8080`) dan preview Shared Server di Laptop 2 otomatis memuat data terbaru dalam ~2 detik.
+
+> **Catatan**: Mode `docker-compose.dev.yml` khusus dipakai saat sesi live coding. Untuk build & push image ke Docker Hub, tetap gunakan `docker compose up -d --build`.
 
 ### Metode Cadangan: GitHub Sync (`git push` / `git pull`)
 Jika diminta memperbarui repositori GitHub atau setelah selesai live coding:

@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS jadwal_praktikum (
 );
 
 INSERT INTO jadwal_praktikum (matapelajaran, ruangan, waktu) VALUES
-('Administrasi Sistem Jaringan (Docker)', 'Lab Komputer SIJA 1', 'Senin, 07.30 - 10.00'),
+('SISTEM TERDISTRIBUSI', 'Lab Komputer SIJA 1', 'Senin, 07.30 - 10.00'),
 ('Pemrograman Web Terapan', 'Lab Komputer RPL', 'Selasa, 10.15 - 12.45'),
-('Teknologi Layanan Jaringan Awan', 'Lab Jaringan TKJ', 'Kamis, 08.00 - 11.00')
+('Teknologi Layanan Jaringan Awan', 'Lab Jaringan TKJ', 'Kamis, 08.00 - 11.ok')
 ON CONFLICT DO NOTHING;

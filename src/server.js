@@ -1,9 +1,14 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const WATCH_SQL = process.env.WATCH_SQL === 'true';
+const INIT_SQL_PATH = path.join(__dirname, '..', 'init.sql');
+
+let dataVersion = Date.now();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -68,6 +73,11 @@ function validateJadwalInput(body) {
   return { data: { matapelajaran, ruangan, waktu } };
 }
 
+// Endpoint versi data untuk auto-refresh UI saat Live Coding / Live Share
+app.get('/api/version', (req, res) => {
+  res.json({ version: dataVersion, watchSql: WATCH_SQL });
+});
+
 // Health check endpoint (berguna untuk Docker healthcheck & monitoring)
 app.get('/health', async (req, res) => {
   const dbConnected = await isDbReady();
@@ -105,11 +115,13 @@ app.post('/api/jadwal', async (req, res) => {
       'INSERT INTO jadwal_praktikum (matapelajaran, ruangan, waktu) VALUES ($1, $2, $3) RETURNING id, matapelajaran, ruangan, waktu',
       [data.matapelajaran, data.ruangan, data.waktu]
     );
+    dataVersion = Date.now();
     return res.status(201).json({ sumber: 'PostgreSQL', item: hasil.rows[0] });
   } catch (err) {
     console.log('Database belum terhubung, menyimpan ke data cadangan:', err.message);
     const item = { id: nextFallbackId++, ...data };
     jadwalCadangan.push(item);
+    dataVersion = Date.now();
     return res.status(201).json({ sumber: 'cadangan', item });
   }
 });
@@ -135,6 +147,7 @@ app.put('/api/jadwal/:id', async (req, res) => {
     if (hasil.rows.length === 0) {
       return res.status(404).json({ error: 'Jadwal tidak ditemukan.' });
     }
+    dataVersion = Date.now();
     return res.json({ sumber: 'PostgreSQL', item: hasil.rows[0] });
   } catch (err) {
     console.log('Database belum terhubung, memperbarui data cadangan:', err.message);
@@ -143,6 +156,7 @@ app.put('/api/jadwal/:id', async (req, res) => {
       return res.status(404).json({ error: 'Jadwal tidak ditemukan.' });
     }
     jadwalCadangan[index] = { id, ...data };
+    dataVersion = Date.now();
     return res.json({ sumber: 'cadangan', item: jadwalCadangan[index] });
   }
 });
@@ -163,6 +177,7 @@ app.delete('/api/jadwal/:id', async (req, res) => {
     if (hasil.rows.length === 0) {
       return res.status(404).json({ error: 'Jadwal tidak ditemukan.' });
     }
+    dataVersion = Date.now();
     return res.json({ sumber: 'PostgreSQL', deletedId: id });
   } catch (err) {
     console.log('Database belum terhubung, menghapus dari data cadangan:', err.message);
@@ -171,12 +186,48 @@ app.delete('/api/jadwal/:id', async (req, res) => {
     if (jadwalCadangan.length === before) {
       return res.status(404).json({ error: 'Jadwal tidak ditemukan.' });
     }
+    dataVersion = Date.now();
     return res.json({ sumber: 'cadangan', deletedId: id });
   }
 });
 
+/**
+ * Mode Live Coding (WATCH_SQL=true): membaca ulang init.sql saat file diubah
+ * dan menerapkannya ke PostgreSQL dalam satu transaksi aman.
+ */
+async function syncInitSql() {
+  const client = await pool.connect();
+  try {
+    const sql = fs.readFileSync(INIT_SQL_PATH, 'utf8');
+    await client.query('BEGIN');
+    await client.query('DROP TABLE IF EXISTS jadwal_praktikum;');
+    await client.query(sql);
+    await client.query('COMMIT');
+    dataVersion = Date.now();
+    console.log('init.sql berubah — database PostgreSQL berhasil disinkronkan ulang.');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.log('Gagal menerapkan perubahan init.sql (periksa sintaks SQL):', err.message);
+  } finally {
+    client.release();
+  }
+}
+
+function startSqlWatcher() {
+  if (!WATCH_SQL || !fs.existsSync(INIT_SQL_PATH)) return;
+  let debounceTimer = null;
+  fs.watch(INIT_SQL_PATH, () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      syncInitSql();
+    }, 300);
+  });
+  console.log('Mode Live Sync aktif: memantau perubahan init.sql');
+}
+
 const server = app.listen(PORT, () => {
   console.log(`School Service Portal berjalan di port ${PORT}`);
+  startSqlWatcher();
 });
 
 // Graceful shutdown agar kontainer Docker berhenti dengan bersih saat `docker stop`

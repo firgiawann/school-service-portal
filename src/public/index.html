@@ -279,7 +279,8 @@
   <script>
     const state = {
       jadwal: [],
-      sumber: 'memuat'
+      sumber: 'memuat',
+      version: null
     };
 
     const searchInput = document.getElementById('searchInput');
@@ -366,10 +367,28 @@
       }
     }
 
+    async function checkVersion() {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const res = await fetch('/api/version');
+        if (!res.ok) return;
+        const { version } = await res.json();
+        if (state.version === null) {
+          state.version = version;
+        } else if (version !== state.version) {
+          state.version = version;
+          await loadJadwal();
+        }
+      } catch {
+        // Abaikan error sementara saat server sedang auto-restart (node --watch)
+      }
+    }
+
     searchInput.addEventListener('input', renderTable);
     refreshBtn.addEventListener('click', loadJadwal);
 
-    loadJadwal();
+    loadJadwal().then(checkVersion);
+    setInterval(checkVersion, 2000);
   </script>
 </body>
 </html>

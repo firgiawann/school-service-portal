@@ -17,6 +17,7 @@ Portal informasi dan manajemen jadwal praktikum laboratorium sekolah berbasis **
 - `src/server.js` — backend Express + koneksi PostgreSQL + CRUD API + graceful shutdown
 - `src/public/index.html` — antarmuka web CRUD modern
 - `docker-compose.yml` — service `web` (`8080:3000`) + `db` PostgreSQL 16 (`5432`)
+- `docker-compose.dev.yml` — mode Live Coding / Live Share (bind mount `./src` & `./init.sql`, `node --watch`, `WATCH_SQL=true`)
 - `docker-compose.hub.yml` — konfigurasi Compose untuk Laptop 2 (langsung `pull` dari Docker Hub)
 - `init.sql` — inisialisasi tabel `jadwal_praktikum` dan 3 data awal
 - `PANDUAN_UJIAN.md` — panduan lengkap praktik kelompok (Laptop 1 & Laptop 2, VS Code Live Share, dan Q&A Docker)

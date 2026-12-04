@@ -1,0 +1,16 @@
+# Konfigurasi override untuk sesi Live Coding & VS Code Live Share
+# Jalankan dengan:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Efeknya:
+# 1. Perubahan di ./src langsung terbaca & server auto-restart (node --watch)
+# 2. Perubahan di ./init.sql otomatis diterapkan ke PostgreSQL
+
+services:
+  web:
+    command: ["node", "--watch", "src/server.js"]
+    environment:
+      - WATCH_SQL=true
+    volumes:
+      - ./src:/app/src
+      - ./init.sql:/app/init.sql:ro
